@@ -80,7 +80,6 @@ form{display:grid;gap:14px}
 #cats button,#cats button[aria-pressed=true]{display:grid;justify-items:center;align-content:start;gap:2px;padding:0;font-size:13px;line-height:1.25;word-break:keep-all;background:none;color:var(--ink)}
 #cats .ic{width:min(72px,18vw);height:min(72px,18vw);border-radius:26%;transition:transform .15s}#cats button:active .ic{transform:scale(.94)}
 #cats [aria-pressed=true] .ic{box-shadow:0 0 0 3px var(--fill)}
-#onsen{margin-bottom:12px;grid-template-columns:52px minmax(0,1fr) auto;background:#ffffffeb}#onsen:active{transform:scale(.98)}
 .act{display:flex;gap:10px}.act .main{flex:1}.err{color:var(--hot);font-weight:700}
 #chart{display:block;width:100%;height:190px}#chart text{font-size:13px;fill:var(--ink)}
 .card+h2{margin-top:26px}
@@ -90,7 +89,7 @@ form{display:grid;gap:14px}
 <main class="in">
 <section data-v="sum"><div id="byCat"></div></section>
 <section data-v="log" hidden><h2>記録</h2><div id="list"></div></section>
-<section data-v="add" hidden><h2 id="formH" hidden>記録を直す</h2><button id="onsen" class="cat" disabled><span class="ic" style="background-position:66.67% 100%"></span><span>温泉<small>押すと今日の分に入ります</small></span><b>¥680</b></button><div class="card" style="background:#ffffffeb">
+<section data-v="add" hidden><h2 id="formH" hidden>記録を直す</h2><div class="card" style="background:#ffffffeb">
   <form id="f" autocomplete="off">
     <label class="amt"><span id="cur">¥</span><input id="amount" inputmode="numeric" placeholder="0" aria-label="金額"></label>
     <input id="memo" maxlength="60" placeholder="何に使った？（例：コーヒー）" aria-label="何に使ったか">
@@ -139,7 +138,7 @@ dialog::backdrop{background:#37335f80}dialog p{color:var(--sub);font-size:15px}
 <script>
 // 記録の保存場所：このスマホ（ブラウザ）の中だけ。外には送らない
 {
-const KEY='kakeibo-v1',subs=[],copy=o=>JSON.parse(JSON.stringify(o)),isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const KEY='kakeibo-mama-v1',subs=[],copy=o=>JSON.parse(JSON.stringify(o)),isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const read=()=>JSON.parse(localStorage.getItem(KEY)||'{}');
 const tell=()=>{const a=read();subs.forEach(f=>f({docs:Object.entries(a).map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}}))};
 const write=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){throw {code:'quota_exceeded'}}tell()};
@@ -172,8 +171,8 @@ $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 </script>
 <script>
 {
-const $=i=>document.getElementById(i),OLD={'食費':'週末ごはん','日用品':'寮の日用品','交通':'移動・バス','交際':'遊び・友だち','趣味':'趣味・推し','仕事':'プロジェクト'},CAT={'週末ごはん':['#f2a7b6','ごはん'],'おやつ・カフェ':['#f9d3a6','おやつ'],'寮の日用品':['#a6c6ef','日用品'],'移動・バス':['#bccaa4','移動'],'帰省':['#e39ab9','帰省'],'制作・材料':['#f6b893','制作'],'アプリ・教材':['#94a9e0','アプリ'],'プロジェクト':['#b7a2e3','企画'],'遊び・友だち':['#f8c9da','遊び'],'服・美容':['#dcb4e2','服'],'趣味・推し':['#fbe0a0','趣味'],'その他':['#c6cadd','その他'],'温泉':['#a8d9d6','温泉']},CATS=Object.keys(CAT);
-const ico=c=>{const i=c==='温泉'?14:CATS.indexOf(c);return `<span class="ic" style="background-position:${i%4*100/3}% ${(i>>2)*100/3}%"></span>`},wrap=c=>c.replace("・","・<wbr>");
+const $=i=>document.getElementById(i),OLD={},CAT={'食費':['#f2a7b6','食費'],'外食・カフェ':['#f9d3a6','外食'],'生活用品':['#a6c6ef','生活用品'],'クラウド・サブスク':['#b7a2e3','サブスク'],'交通・車':['#bccaa4','交通'],'水道・光熱':['#fbe0a0','光熱'],'医療・健康':['#ee9bae','医療'],'服・美容':['#f8c9da','服'],'交際・贈りもの':['#dcb4e2','交際'],'趣味':['#94a9e0','趣味'],'住まい':['#f6b893','住まい'],'その他':['#c6cadd','その他']},CATS=Object.keys(CAT);
+const ico=c=>{const i=CATS.indexOf(c);return `<span class="ic" style="background-position:${i%4*100/3}% ${(i>>2)*100/3}%"></span>`},wrap=c=>c.replace("・","・<wbr>");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const ago=n=>{const d=new Date;d.setDate(d.getDate()-n);return iso(d)};
@@ -181,7 +180,7 @@ const shift=(m,n)=>{const [y,k]=m.split('-').map(Number);return iso(new Date(y,k
 const num=s=>{const t=s.normalize('NFKC').replace(/[,、\s¥円]|NT\$/g,'');return /^\d{1,9}$/.test(t)?+t:0};
 const jm=m=>m.slice(0,4)+'年'+ +m.slice(5)+'月';
 // view: null は「今月」。日付が変わっても開いたままで正しく動くように毎回計算する
-let docs={},ready=false,col=null,view=null,cat='週末ごはん',day='0',edit=null,cur='¥',gcur='¥',gone=null,timer,busy=false,tab='sum',open=null;
+let docs={},ready=false,col=null,view=null,cat='食費',day='0',edit=null,cur='¥',gcur='¥',gone=null,timer,busy=false,tab='sum',open=null;
 const money=n=>cur+Math.round(n).toLocaleString('ja-JP');
 const now=()=>ago(0).slice(0,7),shown=()=>view||now();
 const items=m=>Object.entries(docs[m]?.items||{}).filter(([,v])=>v&&v.date).map(([id,v])=>({id,...v,cat:CAT[v.cat]?v.cat:OLD[v.cat]||'その他',amount:+v.amount||0}));
@@ -193,7 +192,7 @@ function render(){
   const m=shown(),a=items(m),sum=total(a),goal=goalOf(m),isNow=m===now(),[y,k]=m.split('-').map(Number);
   const last=new Date(y,k,0).getDate(),d=isNow?new Date().getDate():last,left=goal-sum,over=goal>0&&left<0;
   $('month').textContent=jm(m);$('next').disabled=isNow;document.body.classList.toggle('over',over);
-  $('cur').textContent=cur;$('save').disabled=$('onsen').disabled=!col||!ready||busy;$('onsen').hidden=!!edit||cur!=='¥';$('setGoal').disabled=!col||!ready;
+  $('cur').textContent=cur;$('save').disabled=!col||!ready||busy;$('setGoal').disabled=!col||!ready;
   if(ready){
     const today=total(a.filter(x=>x.date===ago(0)));
     $('say').textContent=!goal?'使ったお金':over?'目標より超過':isNow?'目標まで、あと':'目標内。残り';
@@ -245,7 +244,6 @@ function picks(){
 }
 function press(){
   $('cats').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat));
-  $('cats').querySelector('[data-c=温泉]')?.toggleAttribute('hidden',!edit);$('onsen').hidden=!!edit||cur!=='¥';
   $('days').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===day));
   $('curs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===gcur));
   $('date').hidden=day!=='x';$('date').max=ago(0);
@@ -258,7 +256,7 @@ let line=Promise.resolve();
 const put=(id,patch)=>{const r=line.then(async()=>{const ref=col.doc(id);
   try{await ref.update(patch)}catch(e){if(e.code!=='invalid_argument')throw e;
     const s=await ref.get();if(s.exists||s.metadata.fromCache)throw e;await ref.set(patch)}});line=r.catch(()=>{});return r};
-function reset(){edit=null;if(cat==='温泉')cat='週末ごはん';$('amount').value=$('memo').value=$('date').value='';day='0';fail('err');press()}
+function reset(){edit=null;$('amount').value=$('memo').value=$('date').value='';day='0';fail('err');press()}
 function toast(t,undo){$('tt').textContent=t;gone=undo||null;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,undo?8000:2500)}
 
 $('tabs').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t){go(t);render();keep()}};
@@ -276,11 +274,6 @@ $('f').onsubmit=async e=>{e.preventDefault();if(busy||!col||!ready)return;
     view=m===now()?null:m;reset();go(old?'log':'sum');keep();toast(old?'直しました':'記録しました');document.activeElement?.blur();
   }catch(x){fail('err',why(x))}
   busy=false;press();render()};
-// 「温泉」ボタン：押すだけで今日の分に記録する
-$('onsen').onclick=async()=>{if(busy||!col||!ready)return;busy=true;render();
-  const date=ago(0),m=date.slice(0,7),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);fail('err');
-  try{await put(m,{items:{[id]:{amount:680,memo:'温泉',cat:'温泉',date}}});view=null;go('sum');keep();toast('温泉 ¥680 を記録しました',()=>put(m,{items:{[id]:null}}))}catch(x){fail('err',why(x))}
-  busy=false;render()};
 $('cancel').onclick=()=>{reset();go('log');keep()};
 $('list').onclick=async e=>{const {e:ed,x:del}=e.target.dataset,m=shown();
   if(ed){const r=items(m).find(x=>x.id===ed);if(!r)return;edit={id:ed,m};$('amount').value=r.amount;$('memo').value=r.memo||'';cat=CATS.includes(r.cat)?r.cat:'その他';$('date').value=r.date;day='x';fail('err');press();go('add');keep();$('amount').focus({preventScroll:true})}
