@@ -1,5 +1,5 @@
 // 電波がないときも開けるように、画面のファイルだけを控えておく
-const C='kakeibo-mama-1',F=['./','index.html','icons2.webp','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const C='kakeibo-2',F=['./','index.html','icons2.webp','icons-in.webp','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
